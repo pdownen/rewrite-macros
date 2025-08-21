@@ -1,0 +1,2065 @@
+%% 
+%% This is file `sample-sigplan.tex',
+%% generated with the docstrip utility.
+%%
+%% The original source files were:
+%%
+%% samples.dtx  (with options: `all,proceedings,bibtex,sigplan')
+%% 
+%% IMPORTANT NOTICE:
+%% 
+%% For the copyright see the source file.
+%% 
+%% Any modified versions of this file must be renamed
+%% with new filenames distinct from sample-sigplan.tex.
+%% 
+%% For distribution of the original source see the terms
+%% for copying and modification in the file samples.dtx.
+%% 
+%% This generated file may be distributed as long as the
+%% original source files, as listed above, are part of the
+%% same distribution. (The sources need not necessarily be
+%% in the same archive or directory.)
+%%
+%%
+%% Commands for TeXCount
+%TC:macro \cite [option:text,text]
+%TC:macro \citep [option:text,text]
+%TC:macro \citet [option:text,text]
+%TC:envir table 0 1
+%TC:envir table* 0 1
+%TC:envir tabular [ignore] word
+%TC:envir displaymath 0 word
+%TC:envir math 0 word
+%TC:envir comment 0 0
+%%
+%% The first command in your LaTeX source must be the \documentclass
+%% command.
+%%
+%% For submission and review of your manuscript please change the
+%% command to \documentclass[manuscript, screen, review]{acmart}.
+%%
+%% When submitting camera ready or to TAPS, please change the command
+%% to \documentclass[sigconf]{acmart} or whichever template is required
+%% for your publication.
+%%
+%%
+\documentclass[sigplan,screen]{acmart}
+
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{cmll}
+\usepackage{braket}
+\usepackage{proof}
+\usepackage[inline,shortlabels]{enumitem}
+\usepackage{listings}
+\usepackage{cleveref}
+\usepackage{preamble}
+
+\newcommand{\basicstylesize}{\small}
+\newcommand{\basicstylespread}{\linespread{0.8}}
+\newcommand{\basicstylefamily}{\ttfamily}
+\newcommand{\basicstyle}[1][]{\basicstylespread\basicstylesize\basicstylefamily #1}
+\lstset{basicstyle=\basicstyle,columns=fixed}
+
+% Unicode characters:
+\DeclareUnicodeCharacter{3BB}{$\lambda$}
+
+
+%% Rights management information.  This information is sent to you
+%% when you complete the rights form.  These commands have SAMPLE
+%% values in them; it is your responsibility as an author to replace
+%% the commands and values with those provided to you when you
+%% complete the rights form.
+\setcopyright{acmlicensed}
+\copyrightyear{2025}
+\acmYear{2025}
+\acmDOI{XXXXXXX.XXXXXXX}
+%% These commands are for a PROCEEDINGS abstract or paper.
+\acmConference[Scheme~'25]{Scheme and Functional Programming Workshop}{October 16, 2025}{Singapore}
+%%
+%%  Uncomment \acmBooktitle if the title of the proceedings is different
+%%  from ``Proceedings of ...''!
+%%
+%%\acmBooktitle{Woodstock '18: ACM Symposium on Neural Gaze Detection,
+%%  June 03--05, 2018, Woodstock, NY}
+% \acmISBN{978-1-4503-XXXX-X/2018/06}
+
+
+%%
+%% Submission ID.
+%% Use this when submitting an article to a sponsored event. You'll
+%% receive a unique submission ID from the organizers
+%% of the event, and this ID should be used as the parameter to this command.
+%%\acmSubmissionID{123-A56-BU3}
+
+%%
+%% For managing citations, it is recommended to use bibliography
+%% files in BibTeX format.
+%%
+%% You can then either use BibTeX with the ACM-Reference-Format style,
+%% or BibLaTeX with the acmnumeric or acmauthoryear sytles, that include
+%% support for advanced citation of software artefact from the
+%% biblatex-software package, also separately available on CTAN.
+%%
+%% Look at the sample-*-biblatex.tex files for templates showcasing
+%% the biblatex styles.
+%%
+
+%%
+%% The majority of ACM publications use numbered citations and
+%% references.  The command \citestyle{authoryear} switches to the
+%% "author year" style.
+%%
+%% If you are preparing content for an event
+%% sponsored by ACM SIGGRAPH, you must use the "author year" style of
+%% citations and references.
+%% Uncommenting
+%% the next command will enable that style.
+%%\citestyle{acmauthoryear}
+
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+\title{Rewriting Macros on the Fly}
+\subtitle{A Modular Approach to Administrative Reduction During Expansion}
+
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+%% Of note is the shared affiliation of the first two authors, and the
+%% "authornote" and "authornotemark" commands
+%% used to denote shared contribution to the research.
+\author{Paul Downen}
+\orcid{0000-0003-0165-9387}
+\affiliation{%
+  \institution{University of Massachusetts Lowell}
+  \city{Lowell}
+  \country{USA}
+}
+\email{Paul_Downen@uml.edu}
+
+%%
+%% By default, the full list of authors will be used in the page
+%% headers. Often, this list is too long, and will overlap
+%% other information printed in the page headers. This command allows
+%% the author to define a more concise list
+%% of authors' names for this purpose.
+% \renewcommand{\shortauthors}{Downen}
+
+%%
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+\begin{abstract}
+  Administrative reductions are extra steps introduced by program
+  transformations, usually as a form of bookkeeping new information needed by
+  the transformation.  While this can keep transformations themselves simple and
+  small, they have the unfortunate effect of making the programs they produce
+  more costly in terms of run-time resources and---worse still---cognitive
+  resources used by humans trying to read and debug their code.  This paper
+  introduces a general-purpose technique for eliminating administrative
+  expressions in macros using localized rewriting rules.  The result is a system
+  of writing and rewriting compositional macros (both in the sense that the
+  macros are defined as compositional functions, and that several different
+  macros can be combined without administrative reductions) that can be extended
+  by the programmer with new functionality.
+\end{abstract}
+
+%%
+%% The code below is generated by the tool at http://dl.acm.org/ccs.cfm.
+%% Please copy and paste the code instead of the example below.
+%%
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10011007.10011006.10011050.10011055</concept_id>
+       <concept_desc>Software and its engineering~Macro languages</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10003752.10003766.10003767.10003769</concept_id>
+       <concept_desc>Theory of computation~Rewrite systems</concept_desc>
+       <concept_significance>300</concept_significance>
+       </concept>
+ </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Software and its engineering~Macro languages}
+\ccsdesc[300]{Theory of computation~Rewrite systems}
+
+
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+\keywords{Racket, Macro Expansion, Code Transformation, Administrative Reductions, Continuation-Passing Style}
+%% A "teaser" image appears between the author and affiliation
+%% information and the body of the document, and typically spans the
+%% page.
+% \begin{teaserfigure}
+%   \includegraphics[width=\textwidth]{sampleteaser}
+%   \caption{Seattle Mariners at Spring Training, 2010.}
+%   \Description{Enjoying the baseball game from the third-base
+%   seats. Ichiro Suzuki preparing to bat.}
+%   \label{fig:teaser}
+% \end{teaserfigure}
+
+\received{17 July 2025}
+%\received[revised]{17 July 2025}
+% \received[accepted]{11 August 2025}
+
+%%
+%% This command processes the author and affiliation and title
+%% information and builds the first part of the formatted document.
+\maketitle
+
+\theoremstyle{acmdefinition}
+\newtheorem{remark}[theorem]{Remark}
+
+\crefname{section}{section}{sections}
+\Crefname{section}{Section}{Sections}
+\crefname{figure}{figure}{figures}
+\Crefname{figure}{Figure}{Figures}
+\crefname{equation}{equation}{equations}
+\Crefname{equation}{Equation}{Equations}
+
+\crefname{theorem}{theorem}{theorems}
+\Crefname{theorem}{Theorem}{Theorems}
+\crefname{lemma}{lemma}{lemmas}
+\Crefname{lemma}{Lemma}{Lemmas}
+\crefname{corollary}{corollary}{corollaries}
+\Crefname{corollary}{Corollary}{Corollaries}
+
+\crefname{example}{example}{examples}
+\crefname{example}{Example}{Examples}
+\crefname{remark}{remark}{remarks}
+\Crefname{remark}{Remark}{Remarks}
+
+\section{Introduction}
+\label{sec:intro}
+
+Many program transformations are plagued by \emph{administrative reductions}:
+additional bookkeeping steps that are left over in the new code produced by the
+transformation, but were not present in the original program.  For example,
+consider how one might convert the application $(f ~ (g ~ x))$ into a standard
+\emph{continuation-passing style} (CPS), which introduces an additional
+parameter representing the evaluation context as a function that gets passed to
+every call.  Manually unfolding the transformation $\den{f ~ (f ~ x)}$ by hand,
+an experienced CPS expert might produce the following code:
+\begin{align*}
+  \den{f ~ (g ~ x)} &= \lambda k.~ g ~ x ~ (\lambda y.~ f ~ y ~ k)
+\end{align*}
+The transformed code elucidates the following details of program execution:
+\begin{itemize}
+\item The new parameter $k$ represents the evaluation context of the whole
+  expression.
+\item The inner call $g ~ x$ happens first, and its previously anonymous result
+  is now given an explicit name ($y$) in the following continuation.
+\item After $g ~ x$ returns a value $y$---\ie passes a value to its continuation
+  $(\lambda y \dots)$---the next call is to $f ~ y$.
+\item The return value of $f ~ y$---\ie the value $f~y$ passes to $k$---is the
+  final value returned by the whole expression.
+\end{itemize}
+
+This example of CPS-transformed code for $(f ~ (g ~ x))$ is as simplified as
+possible.  Formally speaking, it is a \emph{normal form}: no possible reductions
+(\ie $\beta$ reductions in the $\lambda$-calculus) can apply without inlining
+definitions for functions $f$ or $g$.  However, it was produced by a human with
+the goal of avoiding any unnecessary steps.  Most definitions of CPS
+transformations will not reach this form right away because they are defined
+\emph{compositionally}: each construct of the programming language (\eg
+application, function abstraction, \etc) is always handled in the same way no
+matter the sub-expressions they are made of.  This forces a ``worst-case
+scenario'' attitude in the transformation process that is often unnecessary.
+For this example, a typical compositional CPS transformation would begin like
+so:
+\begin{align*}
+  \den{f ~ (g ~ x)}
+  &=
+  \lambda k.~
+  (\lambda k'. ~ k' ~ f)
+  ~
+  (\lambda f'.~ \den{g~x} ~ (\lambda y.~ f' ~ y ~ k))
+\end{align*}
+The first function expression ($f$) \emph{might} perform some computational
+steps, so it is given a continuation ($\lambda f'.~ \dots$) explaining what to
+do when it is done.  However, $f$ is already done, and so the translation of $f$
+immediately passes it to that continuation as $\den{f} = \lambda k'.~ k'~f$.
+This application $(\lambda k'.~ \dots) ~ (\lambda f'.~ \dots)$ is an
+administrative reduction, and is undesirable for several reasons.  First, it
+represents an extra step at run-time (or at best optimized by a sufficiently
+advanced implementation).  Perhaps worse, administrative steps quickly build up
+in even modest examples to make the transformed code significantly larger and
+more difficult to understand.
+
+Administrative reductions are bad enough in theory, but worse in practice, such
+as in macro expansions in a language like Scheme or Racket.  When developing a
+new macro transformation, the ability to expand and read the code is a vital
+asset for debugging, and a pile-up of administrative reductions can make this
+task nearly impossible.  An abstract setting like the $\lambda$-calculus affords
+us the ability to hand wave the problem away by marking some $\lambda$s
+introduced by a transformation as administrative and then rewriting the term
+into the normal form where they are eliminated if possible
+\cite{SabryFelleisen1993RAPCPS}.  However, if we were to write the same
+transformation as a Scheme macro, there is no general ``reduce only these
+lambdas and ignore others'' procedure available out of the box during macro
+expansion.  Alternatively, we take efforts to avoid introducing them in the
+first place during the translation process \cite{OnePassCPS}.  However, this
+makes for monolithic macros that are difficult to change or extend with new
+features, some of which might be defined by the programmer.
+
+This paper is about a general technique for developing Scheme-like macros that
+are compositional, avoid administrative reductions, and are free from the above
+compromises.  The key idea is that there is a brief moment in time during macro
+expansion---right before the final form is set into stone---that administrative
+reductions become visible and can be rewritten away.  Inserting rewriting rules
+in just that moment can turn an otherwise administrative-full transformation
+into an administrative-free one without compromising the rest of the code.  This
+can be used to combine the results from several independent transformations
+without having to fuse them together into a big monolithic macro.  Better yet,
+because all that rewriting logic is localized into certain key places, it can be
+exposed as an API that the programmer can add new rewriting rules to incorporate
+their own code into the administrative-reduction process.
+
+More specifically, we begin with a review of the common approaches in
+\cref{sec:cps-trans,sec:cps-monad} and give our technical contributions in
+\cref{sec:cps-inline,sec:cps-rewrite,sec:stats} as follows:
+\begin{itemize}
+\item \Cref{sec:cps-trans} reviews common na\"ive and one-pass CPS
+  transformations on the $\lambda$-calculus with different amounts of
+  administrative reduction, and how they can be encoded as Racket macros.
+\item \Cref{sec:cps-monad} reviews an alternative approach to CPS based on the
+  continuation monad, with the advantage of modularity and more programming
+  features at the cost of producing code with many administrative reductions.
+\item \Cref{sec:cps-inline} introduces the new technique of this paper.  It
+  shows how the monad-based macros can be enhanced with rewriting rules to
+  eliminate administrative steps at macro-expansion time, producing
+  administrative-normal forms for select continuation operations.
+\item \Cref{sec:cps-rewrite} generalizes the technique to accommodate arbitrary
+  user-defined rewriting rules, which allows for adding new macros and
+  programming features in client code that can participate in the elimination of
+  the administrative reductions.
+\item \Cref{sec:stats} evaluates the impact on the size and complexity of
+  expanded code.  This includes a larger case study on a Racket library for
+  copattern matching \cite{CoScheme}, which has an average 55\% reduction in
+  number of tokens and 61\% depth in the syntax tree of expanded code compared
+  to a na\"ive implementation that doesn't rewrite administrative steps.
+\end{itemize}
+
+The code examples and collected data presented here can be found at
+\url{https://github.com/pdownen/rewrite-macros}.
+
+\section{Administrative Reductions of CPS Transformation}
+\label{sec:cps-trans}
+
+\subsection{A na\"ive transformation}
+
+An early example of a CPS transformation is given by
+Plotkin~\cite{Plotkin1975CBNCBVLC} for translating the call-by-value
+$\lambda$-calculus:
+\begin{align*}
+  C\den{x}
+  &=
+  \lambda k.~ k ~ x
+  \\
+  C\den{\lambda x. M}
+  &=
+  \lambda k.~ k ~ \lambda x. C\den{M}
+  \\
+  C\den{M~N}
+  &=
+  \lambda k.~ C\den{M} ~ \lambda f.~ C\den{N} ~ \lambda x.~ f~x~k
+\end{align*}
+Value expressions---like variables $x$ and functions $\lambda x. M$---need to be
+passed to the continuation $k$ they are given, whereas
+applications---$M~N$---need to evaluate the two sides $M$ and $N$ before the
+function can be called.
+
+This theoretical program transformation can be made real in terms of a macro in
+Racket written in terms of \scm|syntax-rules|:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax cps
+  (syntax-rules (λ)
+    ;; Make sure to handle lambdas first
+    [(cps (λ(x) body))
+     (λ(k) (k (λ(x) (cps body))))]
+    ;; Other binary lists are applications
+    [(cps (fun arg))
+     (λ(k) ((cps fun)
+            (λ(f) ((cps arg)
+                   (λ(x) ((f x) k))))))]
+    ;; Otherwise, assume it is an identifier
+    [(cps x)
+     (λ(k) (k x))]))
+\end{scheme}
+\end{contiguous}
+The \scm|cps| macro needs to handle the special lambda form \scm|(λ(x) body)|
+which begins specifically with the symbol \scm|λ| followed by a single parameter
+\scm|x| (in a list) and then the \scm|body| expression that calculates the
+result.  The first parameter to \scm|syntax-rules| lists \scm|λ| as a literal
+identifier---like a keyword---not to be confused with a variable, so that the
+first syntax rule only matches on lists that begin with exactly \scm|λ|.  After
+that, the \scm|cps| macro has rules for handling single-argument applications
+\scm|(fun arg)| and variables.%
+\footnote{Note that the variable \scm|x| in the syntax pattern \scm|(cps x)|
+  could actually match with \emph{any} expression not already matched by the
+  above two rules.  However, assuming that \scm|cps| is only given expressions
+  that represent this simple $\lambda$-calculus---only \scm|(λ(x) expr)| or
+  \scm|(expr expr)| or \scm|identifier|---then the only remaining case is an
+  identifier.}
+
+Trying this new \scm|cps| macro, we can transform the (curried) function
+that applies its first argument twice to the second:
+\begin{contiguous}
+\begin{scheme}
+(define ex1
+  (cps (λ(f) (λ(x) (f (f x))))))
+\end{scheme}
+\end{contiguous}
+To test out that the transformation is correct, we need to iteratively run the
+example code, apply the function value it returns, and then run the body again
+until the final result is returned.  We can set up this infrastructure to
+\scm|run| a CPS program by passing the \scm|identity| function as the initial
+continuation, and inject a pure function as a CPS value which returns its
+result:
+\begin{contiguous}
+\begin{scheme}
+(define (run m) (m identity))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define (pure-fun f)
+  (λ(x) (λ(k) (k (f x)))))
+\end{scheme}
+\end{contiguous}
+Using these, one possible way to run the example is to pass the pure function
+representing $\lambda x.~2 * (1 + x)$ and the number $9$, running each step of
+CPS along the way like so:
+\begin{contiguous}
+\begin{scheme}
+(define (run-example ex-cpsd)
+  (run
+   ((run
+     ((run ex-cpsd)
+      (pure-fun (λ(x) (* 2 (+ 1 x))))))
+    9)))
+\end{scheme}
+\end{contiguous}
+The twofold function application is $2 * (1 + (2 * (1 + 9))) = 42$, which is
+exactly what \scm|(run-example ex1)| returns.
+
+However, a curious programmer might want to understand how \scm|cps| works by
+examining the expanded form of the expression.  Peeking inside, they would see:
+\begin{contiguous}
+\renewcommand{\basicstylesize}{\scriptsize}
+\begin{scheme}
+(define ex1*
+  (λ(k)
+    (k (λ(f)
+         (λ(k) (k (λ(x)
+                    (λ(k) ((λ(k) (k f))
+                           (λ(f1) ((λ(k)
+                                     ((λ(k) (k f))
+                                      (λ(f2)
+                                        ((λ(k) (k x))
+                                         (λ(y)
+                                           ((f2 y) k))))))
+                                   (λ(z) ((f1 z) k))
+                                  )))))))))))
+\end{scheme}
+\end{contiguous}
+Unacceptable!
+
+\subsection{Plotkin's ``colon'' translation}
+
+The na\"ive CPS transformation introduces far too many steps that have little
+relation to what the original code is trying to do.  Rather than trying to
+optimize the output of the macro---somehow traversing and rewriting the
+expression it returns into a better form---we can avoid creating these
+administrative steps in the first place during the transformation.  One way to
+do so has been dubbed the ``colon'' translation due to Plotkin's original
+notation \cite{Plotkin1975CBNCBVLC}.  The main idea is to define a new
+translation $C_a$ as an optimization of the previous $C$ by fusing it together
+with the application of the continuation:
+\begin{align*}
+  C\den{M} ~ k &=_\beta C_a\denap{M}{k}
+\end{align*}
+where the transformation $C_a\denap{M}{k}$ takes \emph{two} parameters---both
+the expression to transform as well as the continuation it is to be applied
+to---as such it avoids the creation of so many abstractions
+$(\lambda k.~ \dots)$ at each step.  This simplifying translation can be written
+as:
+\begin{align*}
+  C_a\denap{x}{k}
+  &=
+  k ~ x
+  \\
+  C_a\denap{\lambda x. M}{k}
+  &=
+  k ~ \lambda x. C_a\den{M}
+  \\
+  C_a\denap{M~N}{k}
+  &=
+  C_a\denap{M}{\lambda f.~ C_a\denap{N}{\lambda x.~ f~x~k}}
+  \\[1ex]
+  C_a\den{M}
+  &=
+  \lambda k.~ C_a\denap{M}{k}
+\end{align*}
+The last line is an auxiliary one-parameter definition of how to handle cases
+where the continuation is not explicitly given---by intuitively $\eta$-expanding
+as $(\lambda k.~ C_a\den{M}~k)$ and then tucking the new continuation $k$ deep
+inside the translation of $M$ where it is needed---and is only used inside the
+body of a source-program $\lambda$-abstraction.
+
+As before, this transformation can be encoded as a Racket macro that now takes
+either two arguments (corresponding to the ``applied'' form $C_a\denap{M}{k}$)
+or one (corresponding to the ``unapplied'' $C\den{M}$).
+\begin{contiguous}
+\begin{scheme}
+(define-syntax cps-apply
+  (syntax-rules (λ)
+    [(cps-apply (λ(x) body) k)
+     (k (λ(x) (cps-apply body)))]
+    [(cps-apply (fun arg) k)
+     (cps-apply fun
+      (λ(f) (cps-apply arg
+             (λ(x) ((f x) k)))))]
+    [(cps-apply val k)
+     (k val)]
+    [(cps-apply expr)
+     (λ(k) (cps-apply expr k))]))
+\end{scheme}
+\end{contiguous}
+
+Expanding this new macro on the same example
+\begin{contiguous}
+\begin{scheme}
+(define ex1-ap
+  (cps-apply (λ(f) (λ(x) (f (f x))))))
+\end{scheme}
+\end{contiguous}
+leads to the following transformed code
+\begin{contiguous}
+\renewcommand{\basicstylesize}{\scriptsize}
+\begin{scheme}
+(define ex1-ap*
+  (λ(k)
+    (k (λ(f)
+         (λ(k) (k (λ(x)
+                    (λ(k) ((λ(f1)
+                             ((λ(f2)
+                                ((λ(x1)
+                                   ((f2 x1)
+                                    (λ(y)
+                                      ((f1 y) k)))) x))
+                              f))
+                           f)))))))))
+\end{scheme}
+\end{contiguous}
+Slightly better, but not good enough yet.  There are still applications of
+continuations to values, such as \scm|((λ(x1) ...) x)| that shouldn't be in the
+expanded code.
+
+\subsection{Fully administrative-normal translation}
+
+To squeeze out the last few administrative reductions, we need to be careful to
+\emph{not} introduce a new continuation abstraction if it will be given to a
+value form, which intends to immediately apply it in the next step.  Avoiding
+these administrative steps is a little trickier, as it requires us to break
+compositionality slightly and ``look ahead'' to the next forms to see if they
+look like syntactic values: either a variable $x$ or a function $\lambda x. M$.
+These values are handled by a specialized translation of values $C_v\den{V}$
+that knows how to descend into the body of a function, and the main
+transformation of computations $C_c\denap{M}{k}$ will now check when
+sub-expressions are values or not.  Theoretically, this new transformation is:
+\begin{align*}
+  C_v\den{x}
+  &=
+  x
+  \\
+  C_v\den{\lambda x. M}
+  &=
+  \lambda x. C_c\den{M}
+  \\[1ex]
+  C_c\denap{V}{k}
+  &=
+  k ~ C_v\den{V}
+  \\
+  C_c\denap{V~W}{k}
+  &=
+  C_v\den{V}~C_v\den{W}~k
+  \\
+  C_c\denap{V~N}{k}
+  &=
+  C_c\denap{N}{\lambda x.~ C_c\denap{V~x}{k}}
+  &(N \notin \mathit{Value})
+  \\
+  C_c\denap{M~N}{k}
+  &=
+  C_c\denap{M}{\lambda f.~ C_c\denap{f~N}{k}}
+  &(M, N \notin \mathit{Value})
+  \\[1ex]
+  C_c\den{M}
+  &=
+  \lambda k.~ C_c\denap{M}{k}
+\end{align*}
+And in practice, the corresponding Racket macro is given in \cref{fig:cps-comp}.
+Note that we now have to switch from simple \scm|syntax-rules| macros to a more
+complex \scm|syntax-case| definition to use guards (\aka \emph{fenders}) as side
+conditions to check if a rule should apply before committing.  For example, the
+first rule of \scm|cps-comp| checks if the given expression has the form of a
+syntactic value (as defined by the \scm|syntactic-value?| predicate) before
+applying.  Similar checks are done when translating an application for the
+different cases of applying two values, two non-values, or a mix.
+
+\begin{figure}
+\centering
+\renewcommand{\basicstylesize}{\footnotesize}
+\begin{contiguous}
+\begin{scheme}
+(define-for-syntax (syntactic-value? stx)
+  (syntax-case stx (λ)
+    [(λ(x) body) #t]
+    [x (identifier? #'x)]))
+
+(define-syntax (cps-value stx)
+  (syntax-case stx (λ)
+    [(cps-value (λ(x) body))
+     #'(λ(x) (cps-comp body))]
+    [(cps-value x)
+     (identifier? #'x)
+     #'x]))
+
+(define-syntax (cps-comp stx)
+  (syntax-case stx ()
+    [(cps-comp val k)
+     (syntactic-value? #'val)
+     #'(k (cps-value val))]
+    [(cps-comp (fun arg) k)
+     (and (syntactic-value? #'fun)
+          (syntactic-value? #'arg))
+     #'(((cps-value fun) (cps-value arg)) k)]
+    [(cps-comp (fun arg) k)
+     (syntactic-value? #'fun)
+     #'(cps-comp arg
+                 (λ(x) (cps-comp (fun x) k)))]
+    [(cps-comp (fun arg) k)
+     #'(cps-comp fun
+                 (λ(f) (cps-comp (f arg) k)))]
+    [(cps-comp expr)
+     #'(λ(k) (cps-comp expr k))]))
+\end{scheme}
+\end{contiguous}
+\caption{An administrative-normal CPS macro.}
+\label{fig:cps-comp}
+\end{figure}
+
+While the definition of our CPS macro is now significantly less simple than what
+we started with, its output is simpler.  Revising, the same example
+\begin{contiguous}
+\begin{scheme}
+(define ex1-ad
+  (cps-comp (λ(f) (λ(x) (f (f x))))))
+\end{scheme}
+\end{contiguous}
+now expands to
+\begin{contiguous}
+\renewcommand{\basicstylesize}{\footnotesize}
+\begin{scheme}
+(define ex1-ad*
+  (λ(k) (k (λ(f)
+             (λ(k) (k (λ(x)
+                        (λ(k) ((f x)
+                               (λ(y) ((f y) k))
+                              )))))))))
+\end{scheme}
+\end{contiguous}
+Finally! This is the simplest form of CPS for the example code, with no more
+internal redexes left over.
+
+\section{Modular, Monadic CPS Macros}
+\label{sec:cps-monad}
+
+So we can now eliminate the administrative steps of CPS at macro-expansion time.
+However, the approach seen so far is quite monolithic.  The \scm|cps| macro
+tries to transform the \emph{entire} expression in one shot, or bust.  This
+rules out nested sub-expressions that are handled outside of \scm|cps|.  The
+monolithic nature also makes the \scm|cps| macro harder to extend with new
+features---for example, multi-argument functions and calls are not even
+supported---which limits the CPS sub-language.
+
+Instead of pushing this monolithic approach further, we switch to a more modular
+style based on monadic combinators: rather than being forced to transform a
+whole expression at once, the expression will be built from smaller, basic
+operations that combine values together to make the whole.
+
+A stylistic choice we make now---which will become \emph{absolutely crucial} in
+the next \cref{sec:cps-inline}---is to treat the values representing monadic
+computations as black boxes.  The only way we will actually inspect computation
+values is with the operation \scm|(after comp cont)| which says that
+\emph{after} the computation \scm|comp| is done, it should finish with the
+continuation \scm|cont|.  Continuations, too, will be treated as black boxes,
+only usable with the operation \scm|(resume cont val ...)| which says to resume
+the continuation \scm|cont| with the (multiple) values as inputs.  Of course, in
+reality, both computations and continuations are just function values, and so
+\scm|after| and \scm|resume| can be defined like so:
+\begin{contiguous}
+\begin{scheme}
+(define (after comp cont) (comp cont))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax resume
+  (syntax-rules ()
+    [(resume cont val ...)
+     (cont val ...)]
+    [(resume cont val ... . rest)
+     (apply cont val ... rest)]))
+\end{scheme}
+\end{contiguous}
+where \scm|resume| can take an optional \scm|rest| parameter---a value
+containing a list of the remaining arguments---at the end of the given
+arguments, as the syntactic counterpart to the function abstraction form
+\scm|(λ(x ... . rest)   body)|.
+%
+To foreshadow, their use, the top-level \scm|run| function is now written:
+\begin{contiguous}
+\begin{scheme}
+(define (run m) (after m identity))
+\end{scheme}
+\end{contiguous}
+
+\subsection{Monadic operations}
+
+Every good monadic library starts with the primitive monadic combinators
+\scm|return| and \scm|bind| that glue everything together.  The
+\scm|(return val)| function says how to make a computation that just produces
+\scm|val| immediately with no side effects, and \scm|(bind m f)| says how to
+pass the value returned by \scm|m| as the parameter to function \scm|f|, and
+continue running where \scm|m| left off.  The standard definitions for the
+continuation monad are:
+\begin{contiguous}
+\begin{scheme}
+(define (return val) (λ(k) (resume k val)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define (bind m f)
+  (λ(k) (after m (λ(x) (after (f x) k)))))
+\end{scheme}
+\end{contiguous}
+A common pattern is to call \scm|bind| directly with a lambda abstraction as the
+second argument, with the intention to ``bind'' the return value to the function
+parameter like a let-expression.  To make examples clearer, we can canonize this
+pattern as a more pleasant macro:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (let-val [name comp] body)
+  (bind comp (λ(name) body)))
+\end{scheme}
+\end{contiguous}
+
+\subsection{Returning lambdas and calling functions}
+
+We can now use the basic monadic glue to create shorthands that make it easier
+to write CPS code.  For functions, two of the most common operations are to
+return a lambda value or to call an effectful function with the results of
+effectful argument computations.  These two shorthands are given by these two
+simple syntax rules:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (ret-λ params body)
+  (return (λ params body)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (call fun . args)
+  (λ(k) (after fun (call-cont () args k))))
+\end{scheme}
+\end{contiguous}
+where most of the heavy work is done by \scm|call-cont| which builds the
+continuation for calling a function.  Its general form is
+\scm|(call-cont (fun val ...) (comp ...) cont)| where the first list
+\scm|(fun val ...)| contains the prepared call so far where the function
+(\scm|fun|) and each argument (\scm|val ...|) have already been evaluated.  The
+second list \scm|(comp ...)| contains the computations that will produce the
+remaining arguments.  Finally, \scm|cont| gives the continuation where the call
+should return to.  The \scm|call-cont| macro is defined like so:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax call-cont
+  (syntax-rules ()
+    [(call-cont () ms k)
+     (λ(f) (call-cxt (f) ms k))]
+    [(call-cont (f arg ...) ms k)
+     (λ(x) (call-cxt (f arg ... x) ms k))]))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax call-cxt
+  (syntax-rules ()
+    [(call-cxt (f x ...) (m . ms) k)
+     (after m (call-cont (f x ...) ms k))]
+    [(call-cxt (f x ...) () k)
+     (after (f x ...) k)]
+    [(call-cxt (f x ...) rest k)
+     (after rest
+            (call-rest-cont (f x ...) k))]))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (call-rest-cont (fun arg ...) k)
+  (λ xs (after (apply fun arg ... xs) k)))
+\end{scheme}
+\end{contiguous}
+This uses the helper macros \scm|call-cxt| for building the next calling context
+and \scm|call-rest-cont| for supporting ``rest'' arguments as in
+\scm|(call fun arg ... . rest)|, similar to \scm|resume|.
+
+\subsection{Automatic CPS transformation}
+
+With these shortcuts in hand, it becomes much easier to write a \scm|cps|
+transformation that supports more language features like multi-argument
+functions.  The monad-based \scm|cps| macro is defined based on \scm|ret-λ|,
+\scm|call|, and \scm|return| as follows:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax cps
+  (syntax-rules (λ return)
+    [(cps (λ params body))
+     (ret-λ params (cps body))]
+    [(cps (fun arg ...))
+     (call (cps fun) (cps arg) ...)]
+    [(cps (return expr))
+     (return expr)]
+    [(cps other)
+     (return other)]))
+\end{scheme}
+\end{contiguous}
+In addition to supporting multi-argument lambdas and calls, this \scm|cps| macro
+has another feature: it recognizes the special form \scm|(return expr)| which
+explicitly signals that the transformation should stop, no matter what
+\scm|expr| looks like.
+
+We can now encode our example $\lambda f.\lambda x.~ f~(f~x)$ in three different
+ways: (\scm|ex1|) directly using \scm|return| and \scm|bind|, (\scm|ex2|) using
+the shorthands \scm|ret-λ| and \scm|let-val|, or using \scm|cps|.
+\begin{contiguous}
+\begin{scheme}
+(define ex1
+  (return
+   (λ(f)
+     (return
+      (λ(x)
+        (bind (f x) (λ(y) (f y))))))))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define ex2
+  (ret-λ(f)
+    (ret-λ(x)
+      (let-val [y (f x)]
+        (f y)))))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define ex3
+  (cps (λ(f) (λ(x) (f (f x))))))
+\end{scheme}
+\end{contiguous}
+While the new suite of macros is more modular, their output leaves a lot to be
+desired.  The more explicit \scm|ex2| expands exactly to \scm|ex1|, but
+\scm|ex3| is less fortunate, expanding to:
+\begin{contiguous}
+\renewcommand{\basicstylesize}{\scriptsize}
+\begin{scheme}
+(define ex3*
+  (return
+   (λ(f)
+     (return
+      (λ(x)
+        (λ(k) ((return f)
+               (λ(f1) ((λ(k) ((return f)
+                              (λ(f2)
+                                ((return x)
+                                 (λ(x1) ((f2 x1) k))))))
+                       (λ(y) ((f1 y) k)))))))))))
+\end{scheme}
+\end{contiguous}
+
+\subsection{Chains of commands}
+
+One common way to make monadic code more understandable is to organize it into
+chains of commands, similar to statements in imperative languages.  The trick is
+that the command chain is actually nested one after the other, so that each line
+can bind variables that are in scope for the following ones.  We can easily
+define this notation as a macro for \emph{any} operations that take the ``next
+step'' as their final argument like \scm|(let-val [name comp] next)|:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax chain
+  (syntax-rules ()
+    [(chain (op arg ...) cmd1 cmd ...)
+     (op arg ... (chain cmd1 cmd ...))]
+    [(chain end)
+     end]))
+\end{scheme}
+\end{contiguous}
+Because \scm|chain| does not discriminate which operations are being used, it
+works just as well for stringing together sequences of the monadic
+\scm|let-val|, the native \scm|let| or \scm|letrec|.  For example, we can
+simplify the code for running examples \scm|ex1|, \scm|ex2|, and \scm|ex3| into
+a more linear organization like so:
+\begin{contiguous}
+\begin{scheme}
+(define (run-example ex-comp)
+  (run
+   (chain
+    (let-val [h ex-comp])
+    (let ([double-inc
+           (λ(x) (return (* 2 (+ 1 x))))]))
+    (let-val [g (h double-inc)])
+    (let-val [y (g 9)])
+    (return y))))
+\end{scheme}
+\end{contiguous}
+This shows that all three examples are the same, yielding \scm|42|.
+
+
+\subsection{Multi-argument functions}
+
+To test out that multi-argument functions work as intended, here is an
+automatically-derived example of a \scm|cps| function taking three
+arguments---the first being a function that gets composed with itself like so:
+\begin{contiguous}
+\begin{scheme}
+(define ex4
+  (cps (λ(f x y) (f x (f x y)))))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(run
+ (chain
+  (let-val [h ex4])
+  (let ([mult (λ(x y) (return (* x y)))]))
+  (h mult 2 3)))
+\end{scheme}
+\end{contiguous}
+The combined operations in the running context simplify to $2*(2*3) = 12$, which
+is what the computation returns.
+
+\subsection{Multiple-value returns}
+
+Our syntax for \scm|resume| foreshadowed the ability to pass multiple values to
+a continuation.  We can make use of that functionality by extending the basic
+monadic glue with multi-value versions like so:
+\begin{contiguous}
+\begin{scheme}
+(define (returns . vals)
+  (λ(k) (resume k . vals)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define (binds m f)
+  (λ(k)
+   (after m (λ xs (after (apply f xs) k)))))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (let-vals [params comp] body)
+  (bind comp (λ params body)))
+\end{scheme}
+\end{contiguous}
+That way, a single computation can return multiple values at the same time, like
+\scm|ex5| below:
+\begin{contiguous}
+\begin{scheme}
+(define ex5
+  (λ(f x) (returns x (f x) (f (f x)))))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(run
+ (chain
+  (let ([inc (λ(x) (+ 1 x))]))
+  (let-vals [(x y z) (ex5 inc 10)])
+  (return (list x y z))))
+\end{scheme}
+\end{contiguous}
+The running context produces the list \scm|'(10 11 12)|.
+
+\section{Rewriting Administrative Steps Across Macro Boundaries}
+\label{sec:cps-inline}
+
+The modularity of the monadic approach is hard to match with a single monolithic
+transformation.  Not only can the programmer freely glue together their code
+with reusable, nestable parts, but they can also seamlessly add new operations
+and features after the fact in client code, like multiple-value returns and
+chaining commands.  However, the cost is a grisly impact on the code produced by
+transformation, like the expanded form of \scm|ex3*| which is far, far, from
+optimal for computers to run and humans to read.  If only we could have both
+modularity and simple output.
+
+We can!  Although each macro, defined independently, is unaware of the others,
+there is a brief moment in time during expansion where the different macros are
+nested in the expression-to-be but before the final expression is set in stone.
+We can exploit that moment to look for unfortunate nestings and rewrite them
+into a more fortuitous form with less redundancy.  For example, if we ever see
+\begin{contiguous}
+\begin{scheme}
+(after (return val) cont)
+\end{scheme}
+\end{contiguous}
+it would be better to rewrite the expression to skip the return:
+\begin{contiguous}
+\begin{scheme}
+(resume cont val)
+\end{scheme}
+\end{contiguous}
+
+Thankfully, the patterns we need to look for are quite predictable: they are all
+an elimination style form (like \scm|after| or \scm|resume|) followed by an
+introduction style form (like \scm|return|, \scm|bind|, \scm|let-val|, \etc).
+Therefore, the only time we need to look ahead for potential rewrites is in the
+elimination forms that otherwise don't do much, consolidating the rewrite logic
+inside \scm|after| and \scm|resume|.  On the introduction side, we then need to
+think about what kind of shortcuts are possible if they appear in one of those
+contexts, and produce the more direct expression instead.
+
+\subsection{Following monadic operations by a continuation}
+
+First, consider how we can simplify \scm|return|.  Using the rewrite shown
+above, if it appears in the context of an \scm|after|, it should go directly to
+resume its given continuation.  In code, we write a macro that defines the
+combination of the two:
+\begin{contiguous}
+\begin{scheme}
+(after (return x) k) = (after-return (x) k)
+\end{scheme}
+\end{contiguous}
+and can derive the definition of \scm|return| in all other contexts from the
+special case by $\eta$-expansion like so:
+\begin{contiguous}
+\begin{scheme}
+(define (return val)
+  (λ(k) (after-return (val) k)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (after-return (val) k)
+  (resume k val))
+\end{scheme}
+\end{contiguous}
+Likewise, we can shortcut the \scm|bind| operation if it appears in the context
+of an \scm|after| to place the given continuation directly where it needs to go:
+\begin{contiguous}
+\begin{scheme}
+(after (bind m f) k) = (after-bind (m f) k)
+\end{scheme}
+\end{contiguous}
+and the general definition of \scm|bind| used in other contexts is derived by
+$\eta$-expanding the special case as:
+\begin{contiguous}
+\begin{scheme}
+(define (bind m f)
+  (λ(k) (after-bind (m f) k)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax after-bind
+  (syntax-rules (λ)
+    [(after-bind (m (λ(x) body)) k)
+     (after (let-val [x m] body) k)]
+    [(after-bind (m f) k)
+     (after m (λ(x) (after (f x) k)))]))
+\end{scheme}
+\end{contiguous}
+Note that \scm|bind|, in a way, is \emph{both} introducing a CPS computation as
+well as eliminating a function argument.  Therefore, we can give an additional
+special case that simplifies the common case \scm|(bind m (λ(x) body))| directly
+to a let-expression \scm|(let-val [x m] body)|, defined below.
+
+Of all the glue, the trickiest to get right is \scm|let-val|.  When in the
+context of \scm|after|, we would ideally like to avoid binding the continuation
+at all, tucking it inside the implied continuation given to the computation like
+so:
+\begin{contiguous}
+\begin{scheme}
+(after (let-val [x comp] body) cont)
+= (after comp (λ(x) (after body cont)))
+\end{scheme}
+\end{contiguous}
+This is perfectly fine in theory, where we assume all code transformations are
+performed up to valid $\alpha$-renaming, so that the binding of \scm|x| never
+captures free variables in \scm|cont|.  But even the hygiene checks of the macro
+system do not prevent this capture!  To correctly perform this code motion, we
+have to check manually that it is safe to do---if not, we fall back to an
+explicit let-binding that avoids capture:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (let-val [id comp] body)
+  (λ(k) (after-let-val ([id comp] body) k)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax (after-let-val stx)
+  (syntax-case stx ()
+    [(after-let-val ([id m] bd) cont)
+     (noncapture? #'id #'cont)
+     #'(after m (λ(id) (after bd cont)))]
+    [(after-let-val ([id m] bd) cont)
+     #'(let ([k cont])
+         (after m (λ(id) (after bd k))))]))
+\end{scheme}
+\end{contiguous}
+As a confirmation, we can check that the apparent static binding of \scm|y| in
+the following example
+\begin{contiguous}
+\begin{scheme}
+(run
+ (let ([y 1])
+   (let-val [z (let-val [y (return 2)]
+                 (return y))]
+     (return (list y z)))))
+\end{scheme}
+\end{contiguous}
+produces the expected result \scm|'(1 2)|, instead of \scm|'(2 2)|.
+
+It is always safe to fall back to the explicit let-binding, though it does
+increase the final code size.  So there's a choice on how thoroughly we want to
+check that the continuation is safe from capture.  A simple shallow check, that
+is fast to perform, is to allow for simple atomic literals (numbers, strings,
+\etc), or a single identifier expression which is \emph{not} among the
+parameters being bound.  This is enough to simplify many examples, and is given
+as:
+\begin{contiguous}
+\begin{scheme}
+(define-for-syntax (atomic-literal? expr)
+  (or (number? expr)
+      (boolean? expr)
+      (string? expr)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-for-syntax
+    (capture-identifier? params expr)
+  (syntax-case params ()
+    [id (identifier? #'id)
+     (bound-identifier=? #'id expr)]
+    [() #f]
+    [(id . params) (identifier? #'id)
+     (or (bound-identifier=? #'id expr)
+         (capture-identifier? #'params expr))]))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-for-syntax (noncapture? params expr)
+  (or (atomic-literal? (syntax->datum expr))
+      (and (identifier? expr)
+           (not (capture-identifier? params
+                                     expr)))))
+\end{scheme}
+\end{contiguous}
+
+\subsection{Eliminating steps in lambdas and calls}
+
+Continuing on, we repeat this same pattern for all the other combinators: define
+the special case where they are immediately eliminated, and derive the general
+case from it via expansion if necessary.  For returning a lambda, we have:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (ret-λ params body)
+  (return (λ params body)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (after-ret-λ (params body) cont)
+  (resume cont (λ params body)))
+\end{scheme}
+\end{contiguous}
+Similarly, calling an effectful function becomes:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (call fun . args)
+  (λ(k) (after-call (fun . args) k)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (after-call (fun . args) cont)
+  (after fun (call-cont () args cont)))
+\end{scheme}
+\end{contiguous}
+where \scm|call-cont| is unchanged.
+
+\subsection{Rewriting macros to eliminate redexes}
+
+Now is the time where have to pay the piper.  All of the rewriting we
+\emph{intended} to do above has to happen somewhere, and that is in the
+elimination operations.  Our poor, simple \scm|after| function now houses all
+the rewrite rules for how to shortcut through sub-expressions.  It looks ahead
+one step to see if the computation is formed by one of the introductions we know
+about, and replaces it with the combined form if so.  Otherwise, it can always
+fall back to calling the computation like a function if no special rewrite
+applies.
+\begin{contiguous}
+\begin{scheme}
+(define-syntax after
+  (syntax-rules
+      (return bind let-val ret-λ call cps)
+    [(after (return val) cont)
+     (after-return (val) cont)]
+    [(after (bind comp fun) cont)
+     (after-bind (comp fun) cont)]
+    [(after (let-val binding body) cont)
+     (after-let-val (binding body) cont)]
+    [(after (ret-λ params body) cont)
+     (after-ret-λ (params body) cont)]
+    [(after (call fun . args) cont)
+     (after-call (fun . args) cont)]
+    [(after (cps expr) cont)
+     (after-cps (expr) cont)]
+    [(after comp cont)
+     (comp cont)]))
+\end{scheme}
+\end{contiguous}
+The code for \scm|resume| is similar.  Here, we can notice when the given
+continuation comes from \scm|call-cont| or \scm|call-rest-cont|.  Instead of
+forming the continuation as a lambda that is applied to values, \scm|resume|
+will shortcut to the next step that the body of that function produces like so:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax resume
+  (syntax-rules (call-cont call-rest-cont)
+    [(resume (call-cont () ms k) f)
+     (call-cxt (f) ms k)]
+    [(resume (call-cont (f x ...) ms k) val)
+     (call-cxt (f x ... val) ms k)]
+    [(resume (call-rest-cont (f x ...) k)
+             y ...)
+     (after (f x ... y ...) k)]
+    [(resume (call-rest-cont (f x ...) k)
+             y ... . zs)
+     (after (apply f x ... y ... zs) k)]
+    [(resume k val ...)
+     (k val ...)]
+    [(resume k val ... . rest)
+     (apply k val ... rest)]))
+\end{scheme}
+\end{contiguous}
+
+\subsection{Automatic, administrative-free CPS transform}
+
+Now, we get to the automatic \scm|cps| transformation.  This time, it looks
+almost the same as the na\"ive version, except that the main transformation
+takes the continuation that comes after, which is just threaded along with the
+\scm|after| operation.
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (cps expr)
+  (λ(k) (after-cps (expr) k)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax after-cps
+  (syntax-rules (λ return)
+    [(after-cps ((λ params body)) cont)
+     (after (ret-λ params (cps body)) cont)]
+    [(after-cps ((fun arg ...)) cont)
+     (after (call (cps fun) (cps arg) ...) cont)]
+    [(after-cps ((return expr)) cont)
+     (after (return expr) cont)]
+    [(after-cps (other) cont)
+     (after (return other) cont)]))
+\end{scheme}
+\end{contiguous}
+Even though this \scm|cps| macro has no logic for avoiding administrative
+reductions, this all gets handled already by \scm|after|.  For example, the
+expansion of \scm|ex2| does not change much, only the definition of \scm|bind|
+has been inlined.
+\begin{contiguous}
+\begin{scheme}
+(define ex2*
+  (return
+   (λ(f)
+     (return
+      (λ(x) (λ(k) ((f x)
+                   (λ(y) ((f y) k)))))))))
+\end{scheme}
+\end{contiguous}
+However, the expansion of \scm|ex3| below is vastly shorter, actually reaching
+the final administrative-normal form!
+\begin{contiguous}
+\renewcommand{\basicstylesize}{\footnotesize}
+\begin{scheme}
+(define ex3*
+  (λ(k) (k (λ(f)
+             (λ(k) (k (λ(x)
+                        (λ(k) ((f x)
+                               (λ(y) ((f y) k)))))))))))
+\end{scheme}
+\end{contiguous}
+
+\section{Extensible Macro Rewriting Rules}
+\label{sec:cps-rewrite}
+
+We've seen how to eliminate administrative reductions at expansion time by
+rewriting macros to fuse together elimination-introduction macro pairs into a
+more direct form.  The cost of this methodology is:
+\begin{enumerate}
+\item Each introduction macro has two different forms: the special case where it
+  is immediately eliminated, and a general form for all other contexts that is
+  usually derived automatically from the special case.
+\item Each elimination macro checks if the relevant sub-expression is an
+  introduction form, and if so, rewrites it to the special case.
+\end{enumerate}
+Part 1 amounts to a little extra work---typically just a wrapper that goes along
+with a definition---that is easy to combine with other macros since each one is
+defined independently of the others.  However, part 2 is the real pain point,
+where an elimination form like \scm|after| has to include special cases for
+\emph{every} other introduction macro in the system.  Not only is this redundant
+and tedious---because the shortcut logic is essentially the same in every
+case---but it is not very extensible.  In \cref{sec:cps-inline} we included some
+special cases for eliminating administrative steps, but if we wanted to extend
+it with multi-value returns, we would have to change the definition of
+\scm|after| by adding new rules for more special cases.  Yuck.  There should be
+a way to update \scm|after| without changing its code after the fact when new
+functionality is added, so that it gets included in the rewriting machinery.
+
+\subsection{Generalized rewriting macros}
+
+The saving grace to the rewriting technique comes from the fact that each
+rewriting rule is phrased in a highly similar way.  Because we have defined the
+special cases as their own macros, each rewrite replaces the general operation
+\scm|op| with its specialized \scm|after-op| in an expression like so:
+\begin{contiguous}
+\begin{scheme}
+(after (op x ...) k) = (after-op (x ...) k)
+\end{scheme}
+\end{contiguous}
+We should factor this pattern out once and for all!
+
+To do so, we first need to collect some information about which introduction
+macros to look for and---when found---what to replace them with.  This can be
+done through a simple lookup table (here represented as an association list
+between names of macros) available at expansion-time:
+\begin{contiguous}
+\begin{scheme}
+(define-for-syntax after-operation-rewrite
+  (list [cons #'return   #'after-return]
+        [cons #'bind     #'after-bind]
+        [cons #'let-val  #'after-let-val]
+        [cons #'ret-λ    #'after-ret-λ]
+        [cons #'call     #'after-call]))
+\end{scheme}
+\end{contiguous}
+We can then use that table to determine
+\begin{enumerate*}[(1)]
+\item when the elimination-introduction expression pattern has been found, and
+\item what shortcut expression should it be rewritten to.
+\end{enumerate*}
+This leads to the following definition of \scm|after| with a single rule that
+uses the lookup table to drive all the special-case rewrites:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax (after stx)
+  (syntax-case stx ()
+    [(after (op . args) cont)
+     (and (identifier? #'op)
+          (assoc #'op
+                 after-operation-rewrite
+                 free-identifier=?))
+     (with-syntax
+         ([after-op
+           (cdr (assoc
+                 #'op
+                 after-operation-rewrite
+                 free-identifier=?))])
+       #'(after-op args cont))]
+    [(after comp cont)
+     #'(comp cont)]))
+\end{scheme}
+\end{contiguous}
+Now, there are only two rules.  The second rule is the usual default case where
+there is no shortcut, and the first rule handles every rewrite with the
+following steps:
+\begin{enumerate}
+\item Check for any expression where the computation given to \scm|after| is an
+  application \scm|(op . args)|.
+\item If \scm|op| is an identifier, search the \scm|after-operation-rewrite|
+  lookup table to see if \scm|op| has an entry.
+\item If it is and it does, then lookup the new operation name it should be
+  replaced with, called \scm|after-op| locally, and change the expression to use
+  the fused \scm|(after-op args cont)| instead.
+\end{enumerate}
+
+We should do the same reorganization with the other elimination form,
+\scm|resume|, too.  However, its definition looks different: the logic of how to
+rewrite each special case was written directly into the syntax rules of
+\scm|resume|.  That is no problem!  We can just refactor the special-case logic
+into separate macros that spell out each rewrite:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax resume-call-cont
+  (syntax-rules ()
+    [(resume-call-cont (() ms k) fun)
+     (call-cxt (fun) ms k)]
+    [(resume-call-cont ((f x ...) ms k) val)
+     (call-cxt (f x ... val) ms k)]))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax resume-call-rest-cont
+  (syntax-rules ()
+    [(resume-call-rest-cont ((f x ...) k)
+                            y ...)
+     (after (f x ... y ...) k)]
+    [(resume-call-rest-cont ((f x ...) k)
+                            y ... . zs)
+     (after (apply f x ... y ... zs) k)]))
+\end{scheme}
+\end{contiguous}
+With these, we can then group all of \scm|resume|'s rewrites into a general rule
+that uses the lookup table like before:
+\begin{contiguous}
+\begin{scheme}
+(define-for-syntax resume-continuation-rewrite
+  (list [cons #'call-cont      #'resume-call-cont]
+        [cons #'call-rest-cont #'resume-call-rest-cont]))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax (resume stx)
+  (syntax-case stx ()
+    [(resume (op . args) . vals)
+     (and (identifier? #'op)
+          (assoc #'op
+                 resume-continuation-rewrite
+                 free-identifier=?))
+     (with-syntax
+         ([resume-cont
+           (cdr (assoc
+                 #'op
+                 resume-continuation-rewrite
+                 free-identifier=?))])
+       #'(resume-cont args . vals))]
+    [(resume cont val ...)
+     #'(cont val ...)]
+    [(resume cont val ... . rest)
+     #'(apply cont val ... rest)]))
+\end{scheme}
+\end{contiguous}
+
+
+Besides removing the redundancy in elimination macros and shortening their
+definition, this refined approach is far more extensible.  Since every rewrite
+is controlled through a lookup table, we can easily update it in client code if
+we ever define new functionality that should be integrated into the
+simplification process.  For example, notice that we forgot to include the
+automated \scm|cps| macro in the rewrite table.  No problem!  It can be added
+afterwards through an update to the association list:
+\begin{contiguous}
+\begin{scheme}
+(begin-for-syntax
+  (set! after-operation-rewrite
+        (cons
+         [cons #'cps #'after-cps]
+         after-operation-rewrite)))
+\end{scheme}
+\end{contiguous}
+And now we get the same administrative-normal form of \scm|ex3| as before.
+Updating the rewrite table lets us do more administrative-normal expansion of
+examples using other features---such as chains of commands or multi-value
+returns---that were previously omitted from the rewrite logic.
+
+\subsection{Chains of commands}
+
+Getting the continuation to tuck inside a \scm|chain| of commands doesn't
+require much.  In the specialization
+\begin{contiguous}
+\begin{scheme}
+(after (chain cmd ...) k) = (after-chain (cmd ...) k)
+\end{scheme}
+\end{contiguous}
+can be defined by just nesting each operation inside of \scm|after|; if there is
+a special case for the given operation, then \scm|after| will take care of it.
+\begin{contiguous}
+\begin{scheme}
+(define-syntax after-chain
+  (syntax-rules ()
+    [(after-chain ((op x ...) c1 c ...) k)
+     (after (op x ... (chain c1 c ...)) k)]
+    [(after-chain (end) k)
+     (after end k)]))
+\end{scheme}
+\end{contiguous}
+While it may seem like \scm|after-chain| isn't doing much compared to
+\scm|chain|, it is important to make sure that \scm|(after (chain cmd ...) k)|
+doesn't fall through to the default syntactic application
+\scm|((chain cmd ...) k)|, which would prevent threading the continuation
+\scm|k| through each command.
+
+We should also make sure that the continuation can flow into plain let-bindings,
+which don't actively participate in continuation-passing style, like so:
+\begin{contiguous}
+\begin{scheme}
+(after (let ([x expr] ...) body) cont)
+= (let ([x expr] ...) (after body cont))
+\end{scheme}
+\end{contiguous}
+This rewrite is captured by the following specialized macro combining the two
+steps, taking care to watch out for accidental capture similar to
+\scm|after-let-val|:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax (after-let stx)
+  (syntax-case stx ()
+    [(after-let (([x expr] ...) body) cont)
+     (noncapture? #'(x ...) #'k)
+     #'(let ([x expr] ...)
+         (after body cont))]
+    [(after-let (([x expr] ...) body) cont)
+     #'(let ([x expr] ... [k cont])
+         (after body k))]))
+\end{scheme}
+\end{contiguous}
+Now we can update the rewriting table with the new cases:
+\begin{contiguous}
+\begin{scheme}
+(begin-for-syntax
+  (set! after-operation-rewrite
+        (append
+         (list [cons #'chain #'after-chain]
+               [cons #'let   #'after-let])
+         after-operation-rewrite)))
+\end{scheme}
+\end{contiguous}
+This is enough to reach an administrative-normal form for the \scm|run-example*|
+code that mixes multiple \scm|let|s and \scm|let-val|s in a \scm|chain|, which
+expands as follows:
+\begin{contiguous}
+\begin{scheme}
+(define (run-example* ex-comp)
+  (run
+   (λ(k)
+     (ex-comp
+      (λ(h)
+        (let ([double-inc
+               (λ(x) (return
+                      (* 2 (+ 1 x))))])
+          ((h double-inc)
+           (λ(g) ((g 9)
+                  (λ(y) (k y)))))))))))
+\end{scheme}
+\end{contiguous}
+If we have code that uses other native let-binding forms, like \scm|letrec| or
+\scm|let*|, those can be added rewrite table, too, on an as-needed basis.
+
+% \subsection{Multi-argument functions}
+
+% \begin{contiguous}
+% \begin{scheme}
+% (define ex4*
+%   (λ(k) (k (λ(f x y)
+%              (λ(k) ((f x y)
+%                     (λ(z) ((f x z) k))))))))
+% \end{scheme}
+% \end{contiguous}
+
+% \begin{contiguous}
+% \begin{scheme}
+% (run
+%  (λ(k) (ex4
+%         (λ(h) (let ([mult
+%                      (λ(x y)
+%                        (return (* x y)))])
+%                 ((h mult 2 3) k))))))
+% \end{scheme}
+% \end{contiguous}
+
+\subsection{Multiple-value returns}
+
+To simplify the expansion of code using multiple-value returns, we just need to
+define their shortcut steps similar to the single-value counterparts:
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (after-returns vals k)
+  (resume k . vals))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define (returns . vals)
+  (λ(k) (after-returns vals k)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax after-binds
+  (syntax-rules (λ)
+    [(after-binds (m (λ params body)) k)
+     (after (let-vals [params m] body) k)]
+    [(after-binds (m f) k)
+     (after m (λ xs (after (apply f xs) k)))]))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define (binds m f)
+  (λ(k) (after-binds (m f) k)))
+\end{scheme}
+\end{contiguous}
+As always, the trickiest expression to simplify is the multiple-value binding
+\scm|let-vals|, which has to avoid capturing free variables in the continuation.
+\begin{contiguous}
+\begin{scheme}
+(define-syntax-rule
+  (let-vals [ids m] bd)
+  (λ(k) (after-let-vals ([ids m] bd) k)))
+\end{scheme}
+\end{contiguous}
+\begin{contiguous}
+\begin{scheme}
+(define-syntax (after-let-vals stx)
+  (syntax-case stx ()
+    [(after-let-vals ([ids m] bd) cont)
+     (noncapture? #'ids #'cont)
+     #'(after m (λ ids (after bd cont)))]
+    [(after-let-vals ([ids m] bd) cont)
+     #'(let ([k cont])
+         (after m (λ ids (after bd k))))]))
+\end{scheme}
+\end{contiguous}
+To use the rewriting logic, we just need to update the table
+\begin{contiguous}
+\begin{scheme}
+(begin-for-syntax
+  (set!
+   after-operation-rewrite
+   (append
+    (list [cons #'returns  #'after-returns]
+          [cons #'binds    #'after-binds]
+          [cons #'let-vals #'after-let-vals])
+    after-operation-rewrite)))
+\end{scheme}
+\end{contiguous}
+so that the code for running example \scm|ex5| will expand into the following
+administrative-normal form:
+\begin{contiguous}
+\begin{scheme}
+(run
+ (let ([inc (λ (x) (+ 1 x))])
+   (λ(k) ((ex5 inc 10)
+          (λ(x y z) (k (list x y z)))))))
+\end{scheme}
+\end{contiguous}
+
+\section{Case Study of Rewriting Copatterns}
+\label{sec:stats}
+
+To see the impact of the simplifications done by rewriting macros, we can
+measure the change with respect to the na\"ive version.  Rather than measuring
+run-time performance---which will depend heavily on the implementation used and
+how well it can optimize administrative reductions left in na\"ive
+transformation---we focus on static measures of expansion-time code size.  Since
+this can be relevant to the programmer or macro-writer trying to understand and
+debug their code, we focus on measures that account for human concerns that
+impact how easy (or hard!) is to read code, including:
+\begin{itemize}
+\item \emph{Height:} More deeply nested code is usually harder to properly read,
+  so larger height can correspond to more confusing expressions.  The height of
+  a syntax tree is measured in the usual way, where the empty list is $0$,
+  non-empty lists are $1$ plus the maximum height of all elements, and
+  everything else is $1$.
+\item \emph{Atoms:} More individual parts create more information for the
+  reader to digest, so code made of fewer atoms can be simpler.  The total
+  number of atoms in a syntax tree is measured by flattening the tree to a list,
+  so that the number of atoms is the length of the list.
+\item \emph{Tokens:} In reality, a human reader must process a combination of
+  tree structure and the atomic leaves that make up the overall code.  We measure
+  the total number of tokens in a syntax tree as an approximation of these two
+  factors.  Each atom counts as $1$ token.  A list counts as $2$ tokens (the two
+  parentheses) and the sum of its elements' tokens.  Dotted lists are similar,
+  but count as $3$ tokens (the two parentheses and one dot marking the tail)
+  plus the sum of its parts.  We also special-case quoting forms (\scm|quote|,
+  \scm|quasiquote|, and \scm|unquote|) which are typically printed as just one
+  token.
+\end{itemize}
+
+% \begin{table*}[t]
+% \centering
+% \begin{tabular}{l|rrr|rrr|rrr|rrr|rrr|rrr}
+%   & \multicolumn{3}{c}{Source}
+%   & \multicolumn{3}{c}{Na\"ive}
+%   & \multicolumn{3}{c}{vs Source}
+%   & \multicolumn{3}{c}{Rewriting}
+%   & \multicolumn{3}{c}{vs Source}
+%   & \multicolumn{3}{c}{vs Na\"ive}
+%   \\
+%   Example
+%   & H
+%   & A
+%   & T
+%   & H
+%   & A
+%   & T
+%   & H\%
+%   & A\%
+%   & T\%
+%   & H
+%   & A
+%   & T
+%   & H\%
+%   & A\%
+%   & T\%
+%   & H\%
+%   & A\%
+%   & T\%
+%   \\
+%   \hline
+%   \texttt{ex1}
+%   & 8 & 13 & 35 % Source
+%   & 8 & 13 & 35 % Naive
+%   & 1.0 & 1.0 & 1.0 % vs Source
+%   & 8 & 13 & 35 % Rewrite
+%   & 1.0 & 1.0 & 1.0 % vs Source
+%   & 1.0 & 1.0 & 1.0 % vs Naive
+%   \\
+%   \texttt{ex2}
+%   & 6 & 10 & 26 % Source
+%   & 8 & 13 & 35 % Naive
+%   & \textit{1.33} & \textit{1.30} & \textit{1.35} % vs Source
+%   & 10 & 15 & 43 % Rewrite
+%   & \textit{1.66} & \textit{1.50} & \textit{1.65} % vs Source
+%   & \textit{1.25} & \textit{1.15} & \textit{1.23} % vs Naive
+%   \\
+%   \texttt{ex3}
+%   & 6 & 8 & 22 % Source
+%   & 16 & 30 & 88 % Naive
+%   & \textit{2.67} & \textit{3.75} & \textit{4.00} % vs Source
+%   & 12 & 19 & 55 % Rewrite
+%   & \textit{2.00} & \textit{2.38} & \textit{2.50} % vs Source
+%   & \textbf{0.75} & \textbf{0.63} & \textbf{0.63} % vs Naive
+%   \\
+%   \texttt{run-example}
+%   & 10 & 25 & 63 % Source
+%   & 11 & 27 & 69 % Naive
+%   & \textit{1.10} & \textit{1.08} & \textit{1.10} % vs Source
+%   & 12 & 26 & 72 % Rewrite
+%   & \textit{1.20} & \textit{1.04} & \textit{1.14} % vs Source
+%   & \textit{1.09} & \textbf{0.96} & \textit{1.04} % vs Naive
+%   \\
+%   \texttt{ex4}
+%   & 5 & 10 & 20 % Source
+%   & 18 & 39 & 107 % Naive
+%   & \textit{3.60} & \textit{3.90} & \textit{5.35} % vs Source
+%   & 9 & 18 & 44 % Rewrite
+%   & \textit{1.80} & \textit{1.80} & \textit{2.20} % vs Source
+%   & \textbf{0.50} & \textbf{0.46} & \textbf{0.41} % vs Naive
+%   \\
+%   \texttt{ex4} test
+%   & 9 & 18 & 42 % Source
+%   & 10 & 18 & 42 % Naive
+%   & \textit{1.11} & 1.0 & 1.0 % vs Source
+%   & 11 & 20 & 50 % Rewrite
+%   & \textit{1.22} & \textit{1.11} & \textit{1.19} % vs Source
+%   & \textit{1.10} & \textit{1.11} & \textit{1.19} % vs Naive
+%   \\
+%   \texttt{ex5}
+%   & 5 & 10 & 22 % Source
+%   & 5 & 10 & 22 % Naive
+%   & 1.00 & 1.00 & 1.00 % vs Source
+%   & 5 & 10 & 22 % Rewrite
+%   & 1.00 & 1.00 & 1.00 % vs Source
+%   & 1.00 & 1.00 & 1.00 % vs Source
+%   \\
+%   \texttt{ex5} test
+%   & 8 & 21 & 49 % Source
+%   & 7 & 21 & 47 % Naive
+%   & \textbf{0.88} & 1.00 & \textbf{0.96} % vs Source
+%   & 8 & 22 & 52 % Rewrite
+%   & 1.00 & \textit{1.05} & \textit{1.06} % vs Source
+%   & \textit{1.14} & \textit{1.04} & \textit{1.11} % vs Naive
+%   \\
+%   \hline
+%   Average
+%   & 7 & 14 & 35 % Source
+%   & 10 & 21 & 56 % Naive
+%   & \textit{1.59} & \textit{1.75} & \textit{1.97} % vs Source
+%   & 9 & 18 & 47 % Rewrite
+%   & \textit{1.36} & \textit{1.36} & \textit{1.49} % vs Source
+%   & \textbf{0.98} & \textbf{0.92} & \textbf{0.95} % vs Naive
+% \end{tabular}
+% \caption{Code size of CPS examples --- source code before expansion, expanded
+%   na\"ive macros, and expanded rewriting macros --- comparing maximum height (H)
+%   total number of atoms (A), and total number of tokens (T) in syntax trees.}
+% \label{tab:cps-sizes}
+% \end{table*}
+
+Using these measures gives an objective way to evaluate the impact of macro-time
+administrative rewriting.  To start, we could consider the examples seen here by
+comparing the sizes original source program the expansion of the na\"ive monadic
+macros in \cref{sec:cps-monad}, and the administrative-eliminating rewriting
+macros in \cref{sec:cps-rewrite}.  On average, the administrative-reducing
+rewriting macros have similar height to the na\"ive ones, $8\%$ fewer atoms, and
+$5\%$ fewer tokens.  However, these toy examples are so small, where the
+difference either way is usually minor, and not representative of serious code.
+This leads to mixed results with large savings in some examples (like \scm|ex3|
+and \scm|ex4|) and small losses elsewhere.
+% For example, the test code for running \scm|ex5|, the na\"ively expanded
+% version is actually \emph{smaller} (shallower and with fewer tokens) than the
+% source.
+A reasonable person might prefer the na\"ively-expanded version of
+\scm|ex2|---which looks exactly like the hand-written \scm|ex1| using
+\scm|return| and \scm|bind|---to the ``simplified'' version that inlined the
+definition of \scm|bind|.
+
+\begin{table*}[t]
+\centering
+\begin{tabular}{l|rrr|rrr|rrr|rrr|rrr|rrr}
+  & \multicolumn{3}{c}{Source}
+  & \multicolumn{3}{c}{Na\"ive}
+  & \multicolumn{3}{c}{vs Source}
+  & \multicolumn{3}{c}{Rewriting}
+  & \multicolumn{3}{c}{vs Source}
+  & \multicolumn{3}{c}{vs Na\"ive}
+  \\
+  Example
+  & H
+  & A
+  & T
+  & H
+  & A
+  & T
+  & H\%
+  & A\%
+  & T\%
+  & H
+  & A
+  & T
+  & H\%
+  & A\%
+  & T\%
+  & H\%
+  & A\%
+  & T\%
+  \\
+  \hline
+  \texttt{streams}
+  & 7 & 214 & 432 % Source
+  & 32 & 1235 & 3267 % Naive
+  & \textit{4.57} & \textit{5.77} & \textit{7.56} % vs Source
+  & 17 & 630 & 1520 % Rewrite
+  & \textit{2.43} & \textit{2.94} & \textit{3.52} % vs Source
+  & \textbf{0.53} & \textbf{0.51} & \textbf{0.47} % vs Naive
+  \\
+  \texttt{arith}
+  & 7 & 68 & 140 % Source
+  & 23 & 284 & 758 % Naive
+  & \textit{3.29} & \textit{4.18} & \textit{5.41} % vs Source
+  & 14 & 142 & 346 % Rewrite
+  & \textit{2.00} & \textit{2.09} & \textit{2.47} % vs Source
+  & \textbf{0.61} & \textbf{0.50} & \textbf{0.46} % vs Naive
+  \\
+  \texttt{arith-ext}
+  & 8 & 147 & 287 % Source
+  & 23 & 390 & 994 % Naive
+  & \textit{2.88} & \textit{2.65} & \textit{3.46} % vs Source
+  & 14 & 240 & 556 % Rewrite
+  & \textit{1.75} & \textit{1.63} & \textit{1.94} % vs Source
+  & \textbf{0.61} & \textbf{0.62} & \textbf{0.55} % vs Naive
+  \\
+  \texttt{algebra}
+  & 8 & 65 & 131 % Source
+  & 28 & 201 & 533 % Naive
+  & \textit{3.50} & \textit{3.09} & \textit{4.06} % vs Source
+  & 19 & 152 & 390 % Rewrite
+  & \textit{2.36} & \textit{2.34} & \textit{2.98} % vs Source
+  & \textbf{0.67} & \textbf{0.76} & \textbf{0.73} % vs Naive
+  \\
+  \texttt{partial}
+  & 7 & 157 & 279 % Source
+  & 23 & 477 & 1181 % Naive
+  & \textit{3.29} & \textit{3.04} & \textit{4.23} % vs Source
+  & 14 & 294 & 646 % Rewrite
+  & \textit{2.00} & \textit{1.87} & \textit{2.32} % vs Source
+  & \textbf{0.61} & \textbf{0.62} & \textbf{0.55} % vs Naive
+  \\
+  \hline
+  Average
+  & 7 & 130 & 254 % Source
+  & 26 & 517 & 1347 % Naive
+  & \textit{3.50} & \textit{3.75} & \textit{4.95} % vs Source
+  & 16 & 292 & 692 % Rewrite
+  & \textit{2.11} & \textit{2.18} & \textit{2.64} % vs Source
+  & \textbf{0.61} & \textbf{0.60} & \textbf{0.55} % vs Naive
+\end{tabular}
+\caption{Code size of copattern-matching examples --- source code before
+  expansion, expanded na\"ive macros, and expanded rewriting macros ---
+  comparing maximum height (H) total number of atoms (A), and total number of
+  tokens (T) in syntax trees.  The examples include infinite streams and stream
+  processing functions (\texttt{streams}), a small arithmetic expression
+  evaluator (\texttt{arith}), compositional extensions of the arithmetic
+  expression evaluator with new operations (\texttt{arith-ext}), an extended
+  evaluator with variable expressions and environments (\texttt{algebra}), and
+  partially evaluating around free variables (\texttt{partial}).}
+\label{tab:copat-sizes}
+\end{table*}
+
+To get a more realistic measurement of the impact of this technique---and how
+rewriting away administrative steps can change expanded code size---we need to
+test larger and more serious examples.  For this, we applied the same technique
+of rewriting macros to create an alternativeimplementation of copatterns in
+Racket and Scheme based on \cite{CoScheme}.  The implementation%
+\footnote{Copies of the relevant files from the published library
+  \url{https://github.com/pdownen/CoScheme} can be found in the supplementary
+  materials.}
+%
+contains many example uses of the copattern-matching macros, including
+stream-processing operations, and several variations on arithmetic and algebraic
+expression evaluators.  To measure the impact on code size, we compared the
+expanded forms generated by the na\"ive Racket library (\texttt{composable.rkt})
+versus one that uses macro rewriting to skip administrative steps
+(\texttt{composable-inline.rkt}), whose results are shown in
+\cref{tab:copat-sizes}.
+
+It is no surprise that both expanded forms are always larger than the original
+source---the point of using a macro is usually to save on code.  However, on the
+larger examples, the rewritten version is \emph{always} smaller than the na\"ive
+version in every measure, averaging $61\%$ shorter height, $60\%$ fewer atoms,
+and $55\%$ fewer overall tokens.  In some of the more extreme cases, macro
+rewriting reduces code size by half or more; a significant reduction.  And while
+not a quantitative measurement, the macro-rewritten output is often closer to
+human-written code in a qualitative sense.  Whereas the na\"ive output produces
+extremely higher-order code (think: lambdas applied to lambdas), the
+macro-rewritten output more often simplifies away some levels of abstraction.
+
+\section{Related Work}
+\label{sec:related-work}
+
+There is ample previous work on how to eliminate administrative reductions in
+CPS transformations, \eg
+\cite{Plotkin1975CBNCBVLC,AbstractingControl,RepresentingControl,EssentialsOfPL,LispInSmallPieces,SabryFelleisen1993RAPCPS,FirstOrderOnePassCPS,CPSBetaRedex,damian2003cps,CompilingWithContinuations,DirectStyleTypedTight,HigherOrderColon};
+for a more in-depth review of past work, see \cite{OnePassCPS}.  These can
+mainly be thought of in two distinct styles.  The first, like
+\cite{SabryFelleisen1993RAPCPS} is based on a na\"ive translation that marks
+administrative functions, and uses a secondary rewriting process to eliminate
+them after.  The second, like \cite{CompilingWithContinuations}, organizes
+translation to never produce administrative reductions in the first place.
+
+Our approach is in between the two: translation will create administrative
+redexes, which then get rewritten in a post-hoc process \emph{during} expansion.
+Alternatively, one could implement a full normalizer as a macro to run in a
+second phase after the main macro's expansion \cite{RepeatedCallCC}.  This could
+potentially give a more thorough amount of normalization---especially taking
+into consideration redexes introduced directly by the programmer---which is not
+covered by rewriting internal steps introduced by the macro-expansion process.
+However, in place of the small-step, local rewrites used here, this alternative
+requires a correct and complete implementation in the macro system of the target
+expression language---typically an extension of $\lambda$-calculus up to, and
+including, all of Scheme---which handles capture-avoiding substitution and
+traversal of the fully expanded expression.
+
+In contrast to most previous work that focuses on the number of administrative
+steps reduced during expansion or the run-time performance of the transformed
+program, we focus here on the size and quality of the fully-expanded code
+because it was the original use-case for which the technique was developed.  The
+first application of rewriting macros was done alongside the design of the
+copattern library in Scheme \cite{CoScheme}, which produces extremely
+higher-order code that is difficult to print and inspect directly.  Instead, it
+became necessary to read and understand the macro-expanded code to debug the
+library while it was being developed.  The technique for rewriting macros was
+indispensable for producing simpler, human-readable output in a real-world macro
+library built on top of many independent, composable macros.  Only afterward was
+this technique applied to CPS transformations.
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+In crafting a good macro library, there are many tensions: simplicity of macro
+definitions versus the expressions they output; dynamic extensibility versus
+static predictability; a suite of small, modular components composed locally or
+a big monolithic macro to process the whole expression.  This paper describes a
+method of rewriting macros---through an example based on well-known
+continuation-passing style transformations---that aims to combine the advantages
+of these two divergent styles, externally presenting a library of flexible,
+reusable, extensible parts, but internally taking advantage of whole-expression
+information to simplify code as a single cohesive unit.  Not only does this give
+the client-side programmer using the macro a better experience of having more
+readable expanded forms made from bite-sized pieces, it also keeps the
+macro writer sane by keeping separate concerns separate in the transformation
+process.  The general-purpose rewriting framework also creates clear
+entry points where the client can integrate their own extensions into this
+process without modifying the library's code.  Applied to a larger-scale example
+on copattern-matching objects in Racket, this technique gives significant
+reductions in expanded code size, leading to more understandable and
+maintainable programs.
+
+
+%%
+%% The acknowledgments section is defined using the "acks" environment
+%% (and NOT an unnumbered section). This ensures the proper
+%% identification of the section in the article metadata, and the
+%% consistent spelling of the heading.
+% \begin{acks}
+% To Robert, for the bagels and explaining CMYK and color spaces.
+% \end{acks}
+
+\clearpage
+
+%%
+%% The next two lines define the bibliography style to be used, and
+%% the bibliography file.
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+
+%%
+%% If your work has an appendix, this is the place to put it.
+% \clearpage
+\appendix
+
+\end{document}
+\endinput
+%%
+%% End of file `sample-sigplan.tex'.
